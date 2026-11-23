@@ -278,7 +278,7 @@ export async function updateProfile(req, res) {
     const updatedUser = await User.findByIdAndUpdate(
       userId,
       { $set: updateData },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     ).select("-password -__v");
 
     // Keep chat/video in sync with the new name and avatar

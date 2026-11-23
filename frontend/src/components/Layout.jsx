@@ -15,7 +15,7 @@ const Layout = ({ children, showSidebar = false }) => {
       <div className="flex-1 flex flex-col min-w-0 relative">
         <Navbar />
         {/* pb-16 lg:pb-0 ensures content doesn't get hidden behind the BottomNav on mobile */}
-        <main id="main" tabIndex={-1} className="flex-1 overflow-y-auto pb-16 lg:pb-0 focus:outline-none">{children}</main>
+        <main id="main" tabIndex={-1} className="flex-1 overflow-y-auto pb-16 lg:pb-0 focus:outline-hidden">{children}</main>
         {showSidebar && <BottomNav />}
       </div>
     </div>

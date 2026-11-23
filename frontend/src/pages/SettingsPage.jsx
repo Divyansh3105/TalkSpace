@@ -46,9 +46,9 @@ const SettingsPage = () => {
                         <div className="h-1.5 w-3/4 rounded-full bg-base-content/70" />
                         <div className="h-1.5 w-1/2 rounded-full bg-base-content/25" />
                         <div className="flex gap-1 pt-0.5">
-                          <div className="h-3 w-6 rounded bg-primary" />
-                          <div className="h-3 w-3 rounded bg-secondary" />
-                          <div className="h-3 w-3 rounded bg-accent" />
+                          <div className="h-3 w-6 rounded-sm bg-primary" />
+                          <div className="h-3 w-3 rounded-sm bg-secondary" />
+                          <div className="h-3 w-3 rounded-sm bg-accent" />
                         </div>
                       </div>
                     </div>

@@ -41,7 +41,7 @@ const LoginPage = () => {
             id="email"
             type="email"
             placeholder="hello@example.com"
-            className="input input-bordered w-full"
+            className="input w-full"
             value={loginData.email}
             onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
             autoComplete="email"

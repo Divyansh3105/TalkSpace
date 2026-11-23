@@ -144,7 +144,7 @@ const HomePage = () => {
             </p>
           </div>
 
-          <label className="input input-bordered flex items-center gap-2 w-full md:max-w-sm bg-base-200/60">
+          <label className="input flex items-center gap-2 w-full md:max-w-sm bg-base-200/60">
             <SearchIcon className="size-4 text-base-content/50" />
             <input
               id="home-search"
@@ -234,7 +234,7 @@ const HomePage = () => {
                     <button
                       className={`btn btn-sm w-full mt-auto gap-1.5 ${
                         hasRequestBeenSent
-                          ? "btn-ghost text-success !bg-success/10 disabled:!text-success"
+                          ? "btn-ghost text-success bg-success/10! disabled:text-success!"
                           : "bg-primary/10 text-primary border-transparent hover:bg-primary hover:text-primary-content hover:border-transparent"
                       }`}
                       onClick={() => sendRequestMutation(user._id)}

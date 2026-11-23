@@ -85,7 +85,7 @@ const ProfilePage = () => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const field = "input input-bordered w-full bg-base-100";
+  const field = "input w-full bg-base-100";
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
@@ -173,7 +173,7 @@ const ProfilePage = () => {
                 placeholder="Tell the world a bit about yourself"
                 maxLength={300}
                 rows={3}
-                className="textarea textarea-bordered w-full bg-base-100 text-base resize-none"
+                className="textarea w-full bg-base-100 text-base resize-none"
               />
             </div>
 
@@ -194,7 +194,7 @@ const ProfilePage = () => {
             </div>
           </div>
 
-          <div className="flex justify-end px-6 py-4 bg-base-content/[0.03] border-t border-base-content/[0.06]">
+          <div className="flex justify-end px-6 py-4 bg-base-content/3 border-t border-base-content/[0.06]">
             <button type="submit" className="btn btn-primary gap-2 min-w-36" disabled={isPending}>
               {isPending ? (
                 <span className="loading loading-spinner loading-xs" />

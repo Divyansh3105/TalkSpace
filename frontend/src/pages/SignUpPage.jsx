@@ -42,7 +42,7 @@ const SignUpPage = () => {
             id="fullName"
             type="text"
             placeholder="Your name"
-            className="input input-bordered w-full"
+            className="input w-full"
             value={signupData.fullName}
             onChange={(e) => setSignupData({ ...signupData, fullName: e.target.value })}
             autoComplete="name"
@@ -59,7 +59,7 @@ const SignUpPage = () => {
             id="email"
             type="email"
             placeholder="you@example.com"
-            className="input input-bordered w-full"
+            className="input w-full"
             value={signupData.email}
             onChange={(e) => setSignupData({ ...signupData, email: e.target.value })}
             autoComplete="email"

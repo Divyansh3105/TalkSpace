@@ -63,11 +63,9 @@ const useStreamPresence = (friendIds = []) => {
         // Seed initial presence by querying the users we care about.
         // Stream returns each user with an `online` boolean.
         const streamIds = friendIds; // Stream user IDs == our MongoDB _ids
-        const { users } = await client.queryUsers(
-          { id: { $in: streamIds } },
-          {},
-          { presence: true },
-        );
+        const { users } = await client.queryUsers({
+          payload: { filter_conditions: { id: { $in: streamIds } }, presence: true },
+        });
 
         if (!mounted) return;
 

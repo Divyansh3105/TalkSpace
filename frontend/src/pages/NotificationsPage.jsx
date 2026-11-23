@@ -20,7 +20,7 @@ const Section = ({ title, count, children }) => (
       {title}
       {count > 0 && <span className="tabular-nums text-base-content/40">{count}</span>}
     </h2>
-    <ul className="panel divide-y divide-base-content/[0.06]">{children}</ul>
+    <ul className="panel divide-y divide-base-content/6">{children}</ul>
   </section>
 );
 

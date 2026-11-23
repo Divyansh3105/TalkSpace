@@ -46,7 +46,7 @@ const FriendsPage = () => {
             </p>
           </div>
 
-          <label className="input input-bordered flex items-center gap-2 w-full sm:max-w-xs bg-base-200/60">
+          <label className="input flex items-center gap-2 w-full sm:max-w-xs bg-base-200/60">
             <SearchIcon className="size-4 text-base-content/50" />
             <input
               id="friends-search"

@@ -109,7 +109,7 @@ export async function onboard(req, res) {
     };
 
     const updatedUser = await User.findByIdAndUpdate(userId, updateData, {
-      new: true,
+      returnDocument: "after",
     }).select("-__v");
     if (!updatedUser)
       return res.status(404).json({ message: "User not found" });

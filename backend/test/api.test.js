@@ -14,14 +14,14 @@ Object.assign(process.env, {
 
 const { default: mongoose } = await import("mongoose");
 const { default: jwt } = await import("jsonwebtoken");
-const { StreamChat } = await import("stream-chat");
+const { streamClient } = await import("../src/lib/stream.js");
 const { default: User } = await import("../src/Models/User.js");
 const { default: FriendRequest } = await import("../src/Models/FriendRequest.js");
 const { app } = await import("../src/app.js");
 
 // Any DB call a test forgot to stub fails fast instead of hanging
 mongoose.set("bufferCommands", false);
-StreamChat.getInstance().upsertUser = async () => {};
+streamClient.upsertUsers = async () => {};
 
 // ─── In-memory User store ────────────────────────────────────────────────────
 
@@ -106,15 +106,15 @@ test("signup sets an httpOnly, SameSite=Strict session cookie", async () => {
 });
 
 test("signup saves no account when Stream is down, so a retry works", async () => {
-  const upsert = StreamChat.getInstance().upsertUser;
-  StreamChat.getInstance().upsertUser = async () => {
+  const upsert = streamClient.upsertUsers;
+  streamClient.upsertUsers = async () => {
     throw new Error("Stream down");
   };
   const body = { fullName: "Bo", email: "bo@example.com", password: "secret123" };
   try {
     assert.equal((await send("POST", "/api/auth/signup", { body })).status, 500);
   } finally {
-    StreamChat.getInstance().upsertUser = upsert;
+    streamClient.upsertUsers = upsert;
   }
   assert.equal((await send("POST", "/api/auth/signup", { body })).status, 201);
 });
@@ -250,11 +250,13 @@ test("SVG avatars are rejected", async () => {
 
 // Records what the server asks Stream to do with channels
 const streamCalls = [];
-StreamChat.getInstance().channel = (type, id, data) => ({
+const ids = (members) => members.map((m) => m.user_id ?? m);
+streamClient.chat.channel = (type, id) => ({
   id,
-  create: async () => streamCalls.push(["create", type, id, data]),
-  addMembers: async (m) => streamCalls.push(["addMembers", id, m]),
-  removeMembers: async (m) => streamCalls.push(["removeMembers", id, m]),
+  getOrCreate: async ({ data }) =>
+    streamCalls.push(["create", type, id, { ...data, members: ids(data.members) }]),
+  update: async ({ add_members, remove_members }) =>
+    streamCalls.push(add_members ? ["addMembers", id, ids(add_members)] : ["removeMembers", id, remove_members]),
 });
 
 test("a chat channel opens only between friends, and the server creates it", async () => {
@@ -278,6 +280,14 @@ test("a chat channel opens only between friends, and the server creates it", asy
     { members: [me._id, friend._id], created_by_id: me._id },
   ]);
   assert.deepEqual(streamCalls[1], ["addMembers", expectedId, [me._id, friend._id]]);
+});
+
+test("the Stream token names the user and carries no iat, so a fast server clock cannot break it", async () => {
+  const me = addUser({ email: "tokener@example.com" });
+  const res = await send("GET", "/api/chat/token", { cookie: cookieFor(me) });
+  assert.equal(res.status, 200);
+  const claims = jwt.verify((await res.json()).token, process.env.STREAM_API_SECRET);
+  assert.deepEqual(claims, { user_id: me._id });
 });
 
 test("opening a chat needs a login and a valid id", async () => {

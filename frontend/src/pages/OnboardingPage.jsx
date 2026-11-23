@@ -33,7 +33,7 @@ const ProfilePreview = ({ form, focused }) => (
           {form.location || "City, Country"}
         </span>
       </p>
-      <p className={`${lit(focused === "bio")} lg:text-base text-sm text-base-content/80 line-clamp-1 sm:line-clamp-2 lg:line-clamp-4 lg:col-span-2 lg:mt-6 break-words`}>
+      <p className={`${lit(focused === "bio")} lg:text-base text-sm text-base-content/80 line-clamp-1 sm:line-clamp-2 lg:line-clamp-4 lg:col-span-2 lg:mt-6 wrap-break-word`}>
         {form.bio || <span className="text-base-content/30">A line or two about you.</span>}
       </p>
     </div>
@@ -97,7 +97,7 @@ const OnBoardingPage = () => {
       </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <div className="flex items-center justify-between gap-3 rounded-xl bg-base-content/[0.04] px-4 py-3">
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-base-content/4 px-4 py-3">
           <span className="text-sm font-medium">Photo</span>
           <button
             type="button"
@@ -119,7 +119,7 @@ const OnBoardingPage = () => {
             type="text"
             maxLength={100}
             autoComplete="name"
-            className="input input-bordered w-full"
+            className="input w-full"
             placeholder="Your full name"
           />
         </div>
@@ -135,7 +135,7 @@ const OnBoardingPage = () => {
             {...field("bio")}
             maxLength={300}
             rows={3}
-            className="textarea textarea-bordered w-full text-base resize-none"
+            className="textarea w-full text-base resize-none"
             placeholder="Tell others about yourself"
           />
         </div>
@@ -148,7 +148,7 @@ const OnBoardingPage = () => {
             {...field("location")}
             type="text"
             maxLength={100}
-            className="input input-bordered w-full"
+            className="input w-full"
             placeholder="City, Country"
           />
         </div>

@@ -1,5 +1,5 @@
 import useDocumentTitle from "../hooks/useDocumentTitle";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import useAuthUser from "../hooks/useAuthUser";
 import { useQuery } from "@tanstack/react-query";
@@ -8,15 +8,18 @@ import { getStreamToken, openChatChannel } from "../lib/api";
 import {
   Channel,
   Chat,
-  MessageInput,
+  MessageComposer,
   MessageList,
   Thread,
-  Window,
-  useChannelStateContext,
+  ThreadHeader,
+  WorkspaceNavigationProvider,
+  defaultWorkspaceNavigation,
+  useChannel,
   useChatContext,
+  useStateStore,
 } from "stream-chat-react";
 import { ArrowLeftIcon, VideoIcon } from "lucide-react";
-import { StreamChat } from "stream-chat";
+import { StreamChat, Thread as StreamThread } from "stream-chat";
 import toast from "react-hot-toast";
 
 import ChatLoader from "../components/ChatLoader";
@@ -26,10 +29,14 @@ const STREAM_API_KEY = import.meta.env.VITE_STREAM_API_KEY;
 
 // Replaces Stream's ChannelHeader so the header follows the app theme and
 // carries the call action inline instead of floating over it.
+const membersSelector = (s) => ({ members: s.members });
+
 const ChatHeader = ({ onVideoCall }) => {
-  const { channel } = useChannelStateContext();
+  const channel = useChannel();
   const { client } = useChatContext();
-  const other = Object.values(channel.state.members).find(
+  // Reactive, so presence changes repaint the header
+  const { members } = useStateStore(channel.state, membersSelector);
+  const other = Object.values(members).find(
     (m) => m.user?.id !== client.userID,
   )?.user;
 
@@ -99,9 +106,8 @@ const ChatPage = () => {
 
         // Only the server creates the channel, and only between friends
         const { channelId } = await openChatChannel(targetUserId);
-        const currChannel = clientInstance.channel("messaging", channelId);
-
-        await currChannel.watch();
+        // Render the instance watch() resolves with: it may supersede this one
+        const currChannel = await clientInstance.channel("messaging", channelId).watch();
 
         setChatClient(clientInstance);
         setChannel(currChannel);
@@ -126,7 +132,7 @@ const ChatPage = () => {
       const callUrl = `${window.location.origin}/call/${channel.id}`;
 
       channel.sendMessage({
-        text: `I've started a video call. Join me here: ${callUrl}`,
+        message: { text: `I've started a video call. Join me here: ${callUrl}` },
       });
 
       toast.success("Video call link sent successfully!");
@@ -136,18 +142,59 @@ const ChatPage = () => {
   if (loading || !chatClient || !channel) return <ChatLoader />;
 
   return (
-    <div className="w-full h-[calc(100dvh-8rem)] lg:h-[calc(100dvh-4rem)] flex flex-col">
+    <div className="w-full h-[calc(100dvh-8rem)] lg:h-[calc(100dvh-4rem)] flex">
       <Chat client={chatClient}>
-        <Channel channel={channel}>
-          <Window>
-            <ChatHeader onVideoCall={handleVideoCall} />
-            <MessageList />
-            <MessageInput focus />
-          </Window>
-          <Thread />
-        </Channel>
+        <ChatPanels channel={channel} client={chatClient} onVideoCall={handleVideoCall} />
       </Chat>
     </div>
+  );
+};
+
+// v15 opens reply threads through "workspace navigation", which does nothing unless the app
+// provides it. One channel is open here, plus at most one thread beside it.
+const ChatPanels = ({ channel, client, onVideoCall }) => {
+  const [thread, setThread] = useState(null);
+
+  const navigation = useMemo(
+    () => ({
+      ...defaultWorkspaceNavigation,
+      openChannels: [channel],
+      isChannelActive: (cid) => cid === channel.cid,
+      openThreads: thread ? [thread] : [],
+      isThreadActive: (id) => !!id && id === thread?.id,
+      isThreadDismissable: (id) => !!id && id === thread?.id,
+      openThread: (target) =>
+        setThread(
+          target instanceof StreamThread
+            ? target
+            : client.threads.ensure({ channel: target.channel, parentMessage: target.message }),
+        ),
+      closeThread: () => setThread(null),
+    }),
+    [channel, client, thread],
+  );
+
+  return (
+    <WorkspaceNavigationProvider value={navigation}>
+      {/* On phones the thread replaces the channel; on desktop it sits beside it */}
+      <div className={`${thread ? "hidden lg:flex" : "flex"} flex-1 min-w-0 flex-col`}>
+        <Channel channel={channel}>
+          <ChatHeader onVideoCall={onVideoCall} />
+          <MessageList />
+          <MessageComposer focus />
+        </Channel>
+      </div>
+      {thread && (
+        // Stream's styles are scoped to a .str-chat root, which only <Channel> renders itself
+        <div className="str-chat flex flex-col w-full lg:w-96 lg:border-l border-base-content/[0.06]">
+          <Thread thread={thread}>
+            <ThreadHeader />
+            <MessageList />
+            <MessageComposer focus />
+          </Thread>
+        </div>
+      )}
+    </WorkspaceNavigationProvider>
   );
 };
 export default ChatPage;

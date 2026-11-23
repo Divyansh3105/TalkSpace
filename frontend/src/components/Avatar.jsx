@@ -17,7 +17,7 @@ const Avatar = ({ src, name = "", className = "size-12", isOnline }) => {
     .join("");
 
   return (
-    <div className={`relative shrink-0 [container-type:size] ${className}`}>
+    <div className={`relative shrink-0 @container-size ${className}`}>
       {src && !failed ? (
         <img
           src={src}

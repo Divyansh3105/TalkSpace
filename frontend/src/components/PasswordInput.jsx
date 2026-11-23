@@ -10,7 +10,7 @@ const PasswordInput = ({ id, value, onChange, autoComplete, minLength }) => {
       <input
         id={id}
         type={visible ? "text" : "password"}
-        className="input input-bordered w-full pr-11"
+        className="input w-full pr-11"
         value={value}
         onChange={onChange}
         autoComplete={autoComplete}
